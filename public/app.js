@@ -92,14 +92,16 @@
     else if (form === "cirkel") inre = '<circle cx="50" cy="50" r="42" fill="' + f + '"/>';
     else if (form === "kvadrat") inre = '<rect x="10" y="10" width="80" height="80" rx="14" fill="' + f + '"/>';
     else inre = '<path d="M50 6 L62 38 L96 38 L68 58 L79 92 L50 71 L21 92 L32 58 L4 38 L38 38 Z" fill="' + f + '"/>';
-    return '<svg class="form" viewBox="0 0 100 100" aria-hidden="true" style="width:' + storlek + 'px;height:' + storlek + 'px">' + inre + '</svg>';
+    return '<svg class="form" viewBox="0 0 100 100" aria-hidden="true" style="width:100%;height:100%">' + inre + '</svg>';
   }
 
   /* Ett antal lika stora former i ett rutnät inuti brickan. */
   function brickaInnehall(b, liten) {
-    var n = Math.max(1, Math.min(MAX_ANTAL, b.antal)), kol = n <= 4 ? 2 : 3;
+    var n = Math.max(1, Math.min(MAX_ANTAL, b.antal));
+    // Håll rutnätet inom tre rader så att inga former hamnar utanför brickan.
+    var kol = n <= 4 ? 2 : Math.ceil(n / 3);
     var rader = Math.ceil(n / kol);
-    var h = '<div class="former" style="grid-template-columns:repeat(' + kol + ',1fr);grid-template-rows:repeat(' + rader + ',1fr)">';
+    var h = '<div class="former" style="--kol:' + kol + ';--rader:' + rader + '">';
     for (var i = 0; i < n; i++) h += '<span class="cell">' + formSvg(b.form, liten ? 22 : 30) + '</span>';
     return h + '</div>';
   }
