@@ -136,8 +136,8 @@
     rita();
     sag(NIVA_ROST[n] || NIVA_ROST[1]);
     fragaEl.textContent = "Vad kommer sedan?";
+    spar("round_start");
     spar("level", n);
-    spar("round_start", n);
   }
 
   function aktuell() { return S.lista[S.idx]; }
@@ -207,7 +207,6 @@
       sag(u.regeltext);
       rita();
       S.idx++;
-      spar("round_done", Math.round((S.idx / PER_NIVA) * 100));
       setTimeout(function () {
         if (S.idx >= PER_NIVA) nivaKlar();
         else { S.fel = 0; S.lastFel = null; S.visaRatt = false; kottenByt("glad"); rita(); }
@@ -237,6 +236,7 @@
   }
 
   function nivaKlar() {
+    spar("round_done", Math.round((S.nivaStjarnor / PER_NIVA) * 100));
     if (S.niva < ANTAL_NIVAER) {
       visaOverlay("firar", "Nivå " + S.niva + " klar!", S.nivaStjarnor + " av " + PER_NIVA + " stjärnor. Nu blir mönstren svårare.", "Nästa nivå", function () {
         startaNiva(S.niva + 1);
@@ -250,7 +250,6 @@
         startaNiva(1);
       });
       sag(SLUT_ROST);
-      spar("round_done", 100);
     }
   }
 
