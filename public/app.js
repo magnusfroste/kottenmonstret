@@ -117,7 +117,7 @@
     S.niva = n;
     S.lista = window.MONSTER.uppgifter(n, PER_NIVA, S.fro + n * 101);
     S.idx = 0; S.nivaStjarnor = 0; S.fel = 0; S.lastFel = null; S.visaRatt = false;
-    S.skarm = "spel";
+    S.skarm = "spel"; S.tur = (S.tur || 0) + 1;
     startEl.hidden = true; spelEl.hidden = false; overlay.hidden = true;
     kottenByt("glad");
     rita();
@@ -194,10 +194,7 @@
       sag(u.regeltext);
       rita();
       S.idx++;
-      setTimeout(function () {
-        if (S.idx >= PER_NIVA) nivaKlar();
-        else { S.fel = 0; S.lastFel = null; S.visaRatt = false; kottenByt("glad"); rita(); }
-      }, 1500);
+      vidareNarRostenTystnat(1500);
     } else {
       S.fel++;
       S.lastFel = i;
@@ -210,16 +207,26 @@
         spar("hint");
         rita();
         S.idx++;
-        setTimeout(function () {
-          if (S.idx >= PER_NIVA) nivaKlar();
-          else { S.fel = 0; S.lastFel = null; S.visaRatt = false; kottenByt("glad"); rita(); }
-        }, 1800);
+        vidareNarRostenTystnat(1800);
       } else {
         fragaEl.textContent = "Titta noga på raden igen.";
         sag("Titta noga på raden igen.");
         rita();
       }
     }
+  }
+
+  /* Vidare först när rösten har läst klart regeln (minst paus ms) – och bara om
+     barnet är kvar i samma nivå och på samma uppgift. */
+  function vidareNarRostenTystnat(paus) {
+    var tur = S.tur, idx = S.idx;
+    setTimeout(function () {
+      window.__rostNar(function () {
+        if (tur !== S.tur || idx !== S.idx || !S.visaRatt || S.skarm !== "spel") return;
+        if (S.idx >= PER_NIVA) nivaKlar();
+        else { S.fel = 0; S.lastFel = null; S.visaRatt = false; kottenByt("glad"); rita(); }
+      });
+    }, paus);
   }
 
   function nivaKlar() {
@@ -279,7 +286,6 @@
     try {
       if (!ljudkontext) ljudkontext = new (window.AudioContext || window.webkitAudioContext)();
       if (ljudkontext.state === "suspended") ljudkontext.resume();
-      if (window.__rostStart) window.__rostStart();
     } catch (e) { }
     startaNiva(1);
   });
